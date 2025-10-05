@@ -25,53 +25,101 @@ const Configuracoes = () => {
   const [apis, setApis] = useState([
     {
       id: 'openai',
-      name: 'OpenAI',
-      description: 'GPT-4, GPT-3.5, DALL-E',
+      name: 'OpenAI (ChatGPT)',
+      description: '🧠 Cérebro Principal - Coordenação e planejamento',
       icon: Brain,
       color: 'text-green-600',
       bgColor: 'bg-green-50',
       configured: false,
       testing: false,
+      priority: 1,
       fields: [
         { key: 'api_key', label: 'API Key', type: 'password', required: true },
         { key: 'organization', label: 'Organization ID', type: 'text', required: false }
       ]
     },
     {
-      id: 'google',
-      name: 'Google AI Studio',
-      description: 'Gemini Pro, Gemini Vision',
+      id: 'deepseek',
+      name: 'DeepSeek',
+      description: '⚡ Executor Técnico - Código e tarefas sem limite',
       icon: Zap,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
       configured: false,
       testing: false,
+      priority: 2,
       fields: [
         { key: 'api_key', label: 'API Key', type: 'password', required: true }
       ]
     },
     {
-      id: 'anthropic',
-      name: 'Anthropic',
-      description: 'Claude 3, Claude 2',
-      icon: MessageSquare,
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-      configured: false,
-      testing: false,
-      fields: [
-        { key: 'api_key', label: 'API Key', type: 'password', required: true }
-      ]
-    },
-    {
-      id: 'midjourney',
-      name: 'Midjourney',
-      description: 'Geração de imagens avançada',
+      id: 'google',
+      name: 'Google AI (Gemini)',
+      description: '🎨 Criador de Imagens - Geração visual',
       icon: Image,
       color: 'text-purple-600',
       bgColor: 'bg-purple-50',
       configured: false,
       testing: false,
+      priority: 3,
+      fields: [
+        { key: 'api_key', label: 'API Key', type: 'password', required: true }
+      ]
+    },
+    {
+      id: 'jasper',
+      name: 'Jasper AI',
+      description: '✍️ Escritor Profissional - Textos e marketing',
+      icon: MessageSquare,
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50',
+      configured: false,
+      testing: false,
+      priority: 4,
+      fields: [
+        { key: 'api_key', label: 'API Key', type: 'password', required: true }
+      ]
+    },
+    {
+      id: 'manychat',
+      name: 'ManyChat',
+      description: '💬 Automação de Chatbots - Conversas inteligentes',
+      icon: MessageSquare,
+      color: 'text-cyan-600',
+      bgColor: 'bg-cyan-50',
+      configured: false,
+      testing: false,
+      priority: 5,
+      fields: [
+        { key: 'api_token', label: 'API Token', type: 'password', required: true },
+        { key: 'page_id', label: 'Page ID', type: 'text', required: true }
+      ]
+    },
+    {
+      id: 'n8n',
+      name: 'N8N',
+      description: '🔄 Workflows Avançados - Automação completa',
+      icon: Settings,
+      color: 'text-indigo-600',
+      bgColor: 'bg-indigo-50',
+      configured: false,
+      testing: false,
+      priority: 6,
+      fields: [
+        { key: 'webhook_url', label: 'Webhook URL', type: 'text', required: true },
+        { key: 'api_key', label: 'API Key', type: 'password', required: false }
+      ]
+    },
+    {
+      id: 'midjourney',
+      name: 'Midjourney',
+      description: '🎭 Arte Criativa - Imagens artísticas avançadas',
+      icon: Image,
+      color: 'text-pink-600',
+      bgColor: 'bg-pink-50',
+      configured: false,
+      testing: false,
+      priority: 7,
       fields: [
         { key: 'token', label: 'Bot Token', type: 'password', required: true },
         { key: 'channel_id', label: 'Channel ID', type: 'text', required: true },

@@ -5,19 +5,21 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '../contexts/AuthContext';
+import jobzGenius from '../services/jobzGenius';
 
 const Jobz = () => {
   const [messages, setMessages] = useState([
     {
       id: 1,
       type: 'bot',
-      content: 'Olá! Eu sou o Jarbaz, sua inteligência artificial. Como posso ajudá-lo hoje?',
+      content: 'Olá! Eu sou o Jobz, sua inteligência artificial com a genialidade de Steve Jobs, Van Gogh, Mozart e Wozniak. Como posso ajudá-lo hoje?',
       timestamp: new Date(),
       status: 'delivered'
     }
   ]);
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [pendingApproval, setPendingApproval] = useState(null);
   const messagesEndRef = useRef(null);
   const { user } = useAuth();
 
@@ -32,7 +34,7 @@ const Jobz = () => {
   const handleSendMessage = async () => {
     if (!inputMessage.trim()) return;
 
-    const newMessage = {
+    const userMessage = {
       id: Date.now(),
       type: 'user',
       content: inputMessage,
@@ -40,23 +42,89 @@ const Jobz = () => {
       status: 'sent'
     };
 
-    setMessages(prev => [...prev, newMessage]);
+    setMessages(prev => [...prev, userMessage]);
+    const currentMessage = inputMessage;
     setInputMessage('');
     setIsTyping(true);
 
-    // Simular resposta da IA (aqui seria integrada a API real)
-    setTimeout(() => {
+    try {
+      // Usar o cérebro genial do Jobz
+      const response = await jobzGenius.processMessage(currentMessage);
+      
       const botResponse = {
         id: Date.now() + 1,
         type: 'bot',
-        content: generateBotResponse(inputMessage),
-        timestamp: new Date(),
-        status: 'delivered'
+        content: response.content,
+        timestamp: response.timestamp,
+        status: 'delivered',
+        model: response.model,
+        requiresApproval: response.requiresApproval,
+        planId: response.planId
       };
       
       setMessages(prev => [...prev, botResponse]);
+      
+      // Se requer aprovação, definir estado pendente
+      if (response.requiresApproval) {
+        setPendingApproval({
+          planId: response.planId,
+          messageId: botResponse.id
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao processar mensagem:', error);
+      
+      const errorResponse = {
+        id: Date.now() + 1,
+        type: 'bot',
+        content: 'Desculpe, ocorreu um erro ao processar sua mensagem. Meu cérebro genial pode estar temporariamente indisponível.',
+        timestamp: new Date(),
+        status: 'error',
+        model: 'Jobz (Erro)'
+      };
+      
+      setMessages(prev => [...prev, errorResponse]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
+  };
+
+  const handleApproval = async (approved) => {
+    if (!pendingApproval) return;
+
+    setIsTyping(true);
+    
+    try {
+      const response = await jobzGenius.handleApproval(pendingApproval.planId, approved);
+      
+      const executionResponse = {
+        id: Date.now(),
+        type: 'bot',
+        content: response.content,
+        timestamp: response.timestamp,
+        status: 'delivered',
+        model: response.model
+      };
+      
+      setMessages(prev => [...prev, executionResponse]);
+      setPendingApproval(null);
+    } catch (error) {
+      console.error('Erro na execução:', error);
+      
+      const errorResponse = {
+        id: Date.now(),
+        type: 'bot',
+        content: 'Erro ao executar o plano. Tente novamente.',
+        timestamp: new Date(),
+        status: 'error',
+        model: 'Jobz (Erro Execução)'
+      };
+      
+      setMessages(prev => [...prev, errorResponse]);
+      setPendingApproval(null);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const generateBotResponse = (userMessage) => {
@@ -100,10 +168,10 @@ const Jobz = () => {
                 <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Jarbaz AI</h3>
+                <h3 className="font-semibold text-gray-900">Jobz</h3>
                 <p className="text-sm text-green-600 flex items-center">
                   <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                  Online
+                  Gênio Visionário
                 </p>
               </div>
             </div>
@@ -145,12 +213,33 @@ const Jobz = () => {
                     ? 'bg-blue-500 text-white rounded-br-sm'
                     : 'bg-white text-gray-800 shadow-sm border border-gray-100 rounded-bl-sm'
                 }`}>
-                  <p className="text-sm">{message.content}</p>
+                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                   <p className={`text-xs mt-1 ${
                     message.type === 'user' ? 'text-blue-100' : 'text-gray-500'
                   }`}>
-                    {formatTime(message.timestamp)}
+                    {formatTime(message.timestamp)} {message.model && `• ${message.model}`}
                   </p>
+                  
+                  {/* Botões de aprovação */}
+                  {message.requiresApproval && pendingApproval?.messageId === message.id && (
+                    <div className="mt-3 flex space-x-2">
+                      <Button 
+                        size="sm" 
+                        onClick={() => handleApproval(true)}
+                        className="bg-green-500 hover:bg-green-600 text-white"
+                      >
+                        ✅ Aprovar e Executar
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleApproval(false)}
+                        className="border-red-300 text-red-600 hover:bg-red-50"
+                      >
+                        ❌ Cancelar
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -227,8 +316,8 @@ const Jobz = () => {
                   <Bot className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h5 className="font-medium">Jarbaz AI</h5>
-                  <p className="text-sm text-gray-500">Assistente Inteligente</p>
+                  <h5 className="font-medium">Jobz</h5>
+                  <p className="text-sm text-gray-500">Gênio Visionário</p>
                 </div>
               </div>
             </CardHeader>
@@ -254,10 +343,12 @@ const Jobz = () => {
             <h5 className="font-medium text-gray-900">Comandos Rápidos</h5>
             <div className="space-y-2">
               {[
-                'Ajuda com código',
-                'Análise de dados',
-                'Criação de conteúdo',
-                'Pesquisa avançada'
+                'Criar estratégia visionária',
+                'Desenvolver código elegante',
+                'Gerar arte criativa',
+                'Escrever texto profissional',
+                'Automatizar processo',
+                'Inovar solução'
               ].map((command, index) => (
                 <Button
                   key={index}
